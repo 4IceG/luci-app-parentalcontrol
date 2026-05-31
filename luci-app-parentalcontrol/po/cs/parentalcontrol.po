@@ -1,0 +1,262 @@
+msgid ""
+msgstr ""
+"Language-Team: Rafał Wabik (IceG)\n"
+"Language: cs\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=((n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2);\n"
+
+msgid "Mon"
+msgstr "Po"
+
+msgid "Tue"
+msgstr "Út"
+
+msgid "Wed"
+msgstr "St"
+
+msgid "Thu"
+msgstr "Čt"
+
+msgid "Fri"
+msgstr "Pá"
+
+msgid "Sat"
+msgstr "So"
+
+msgid "Sun"
+msgstr "Ne"
+
+msgid "Device"
+msgstr "Zařízení"
+
+msgid "Schedule"
+msgstr "Rozvrh"
+
+msgid "Status"
+msgstr "Stav"
+
+msgid "Blocked"
+msgstr "Blokováno"
+
+msgid "Enabled"
+msgstr "Povoleno"
+
+msgid "Override"
+msgstr "Dočasné zrušení"
+
+msgid "h"
+msgstr "h"
+
+msgid "m"
+msgstr "m"
+
+msgid "B"
+msgstr "B"
+
+msgid "KB"
+msgstr "KB"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "GB"
+msgstr "GB"
+
+msgid "M"
+msgstr "M"
+
+msgid "K"
+msgstr "K"
+
+msgid "Every day"
+msgstr "Každý den"
+
+msgid "Mon-Fri"
+msgstr "Po-Pá"
+
+msgid "Sat-Sun"
+msgstr "So-Ne"
+
+msgid "Paused"
+msgstr "Pozastaveno"
+
+msgid "Scheduled"
+msgstr "Naplánováno"
+
+msgid "Inactive"
+msgstr "Neaktivní"
+
+msgid "Remove"
+msgstr "Odebrat"
+
+msgid "From"
+msgstr "Od"
+
+msgid "to"
+msgstr "do"
+
+msgid "Add Schedule"
+msgstr "Přidat rozvrh"
+
+msgid "Parental Control"
+msgstr "Rodičovská kontrola"
+
+msgid "Parental control disabled"
+msgstr "Rodičovská kontrola je vypnutá"
+
+msgid "Parental control enabled"
+msgstr "Rodičovská kontrola je zapnutá"
+
+msgid "Disable"
+msgstr "Vypnout"
+
+msgid "Enable"
+msgstr "Zapnout"
+
+msgid "Active"
+msgstr "Aktivní"
+
+msgid "Disabled"
+msgstr "Vypnuto"
+
+msgid "No parental control rules configured."
+msgstr "Nejsou nakonfigurována žádná pravidla rodičovské kontroly."
+
+msgid "Moved"
+msgstr "Přesunuto"
+
+msgid "Move up"
+msgstr "Posunout nahoru"
+
+msgid "up"
+msgstr "nahoru"
+
+msgid "Drag to reorder"
+msgstr "Přetažením změňte pořadí"
+
+msgid "Move down"
+msgstr "Posunout dolů"
+
+msgid "down"
+msgstr "dolů"
+
+msgid "pkts"
+msgstr "pkt"
+
+msgid "enabled"
+msgstr "povoleno"
+
+msgid "disabled"
+msgstr "vypnuto"
+
+msgid "paused for"
+msgstr "pozastaveno na"
+
+msgid "Pause"
+msgstr "Pozastavit"
+
+msgid "min"
+msgstr "min"
+
+msgid "hour"
+msgstr "hodina"
+
+msgid "hours"
+msgstr "hodiny"
+
+msgid "blocking resumed"
+msgstr "blokování obnoveno"
+
+msgid "Resume"
+msgstr "Obnovit"
+
+msgid "Edit"
+msgstr "Upravit"
+
+msgid "Delete rule"
+msgstr "Smazat pravidlo"
+
+msgid "deleted"
+msgstr "smazáno"
+
+msgid "Delete"
+msgstr "Smazat"
+
+msgid "Controlled Devices"
+msgstr "Kontrolovaná zařízení"
+
+msgid "Add Rule"
+msgstr "Přidat pravidlo"
+
+msgid "Add New Rule"
+msgstr "Přidat nové pravidlo"
+
+msgid "Device Name"
+msgstr "Název zařízení"
+
+msgid "e.g. Kids iPad"
+msgstr "např. iPad dětí"
+
+msgid "-- Select a device --"
+msgstr "-- Vyberte zařízení --"
+
+msgid "or"
+msgstr "nebo"
+
+msgid "Block Schedule"
+msgstr "Rozvrh blokování"
+
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgid "Please enter a device name."
+msgstr "Zadejte prosím název zařízení."
+
+msgid "Please select or enter a MAC address."
+msgstr "Vyberte nebo zadejte prosím MAC adresu."
+
+msgid "Please configure at least one schedule."
+msgstr "Nakonfigurujte prosím alespoň jeden rozvrh."
+
+msgid "added"
+msgstr "přidáno"
+
+msgid "Edit Rule"
+msgstr "Upravit pravidlo"
+
+msgid "MAC Address"
+msgstr "MAC adresa"
+
+msgid "updated"
+msgstr "aktualizováno"
+
+msgid "Save Changes"
+msgstr "Uložit změny"
+
+msgid "Package allows the user to manage parental control rules - block internet access for selected devices on a schedule and grant temporary bonus time."
+msgstr "Balíček umožňuje uživateli správu pravidel rodičovské kontroly – blokování přístupu k internetu pro vybraná zařízení podle rozvrhu a udělování dočasného bonusového času."
+
+msgid "Parental Control Service"
+msgstr "Služba rodičovské kontroly"
+
+msgid "Bonus Time"
+msgstr "Bonusový čas"
+
+msgid "Add time"
+msgstr "Přidat čas"
+
+msgid "Paused on"
+msgstr "Pozastaveno na"
+
+msgid "blocking has been paused on"
+msgstr "blokování bylo pozastaveno na"
+
+msgid "From hour"
+msgstr "Od hodiny"
+
+msgid "to hour"
+msgstr "do hodiny"
+
+msgid "MAC (or add manually)"
+msgstr "MAC (nebo přidat ručně)"

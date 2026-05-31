@@ -1,0 +1,262 @@
+msgid ""
+msgstr ""
+"Language-Team: Rafał Wabik (IceG)\n"
+"Language: da\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgid "Mon"
+msgstr "Man"
+
+msgid "Tue"
+msgstr "Tir"
+
+msgid "Wed"
+msgstr "Ons"
+
+msgid "Thu"
+msgstr "Tor"
+
+msgid "Fri"
+msgstr "Fre"
+
+msgid "Sat"
+msgstr "Lør"
+
+msgid "Sun"
+msgstr "Søn"
+
+msgid "Device"
+msgstr "Enhed"
+
+msgid "Schedule"
+msgstr "Tidsplan"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Blocked"
+msgstr "Blokeret"
+
+msgid "Enabled"
+msgstr "Aktiveret"
+
+msgid "Override"
+msgstr "Tilsidesættelse"
+
+msgid "h"
+msgstr "t"
+
+msgid "m"
+msgstr "m"
+
+msgid "B"
+msgstr "B"
+
+msgid "KB"
+msgstr "KB"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "GB"
+msgstr "GB"
+
+msgid "M"
+msgstr "M"
+
+msgid "K"
+msgstr "K"
+
+msgid "Every day"
+msgstr "Hver dag"
+
+msgid "Mon-Fri"
+msgstr "Man-Fre"
+
+msgid "Sat-Sun"
+msgstr "Lør-Søn"
+
+msgid "Paused"
+msgstr "Sat på pause"
+
+msgid "Scheduled"
+msgstr "Planlagt"
+
+msgid "Inactive"
+msgstr "Inaktiv"
+
+msgid "Remove"
+msgstr "Fjern"
+
+msgid "From"
+msgstr "Fra"
+
+msgid "to"
+msgstr "til"
+
+msgid "Add Schedule"
+msgstr "Tilføj tidsplan"
+
+msgid "Parental Control"
+msgstr "Forældrekontrol"
+
+msgid "Parental control disabled"
+msgstr "Forældrekontrol er deaktiveret"
+
+msgid "Parental control enabled"
+msgstr "Forældrekontrol er aktiveret"
+
+msgid "Disable"
+msgstr "Deaktiver"
+
+msgid "Enable"
+msgstr "Aktiver"
+
+msgid "Active"
+msgstr "Aktiv"
+
+msgid "Disabled"
+msgstr "Deaktiveret"
+
+msgid "No parental control rules configured."
+msgstr "Der er ikke konfigureret nogen regler for forældrekontrol."
+
+msgid "Moved"
+msgstr "Flyttet"
+
+msgid "Move up"
+msgstr "Flyt op"
+
+msgid "up"
+msgstr "op"
+
+msgid "Drag to reorder"
+msgstr "Træk for at ændre rækkefølge"
+
+msgid "Move down"
+msgstr "Flyt ned"
+
+msgid "down"
+msgstr "ned"
+
+msgid "pkts"
+msgstr "pkter"
+
+msgid "enabled"
+msgstr "aktiveret"
+
+msgid "disabled"
+msgstr "deaktiveret"
+
+msgid "paused for"
+msgstr "sat på pause i"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "min"
+msgstr "min"
+
+msgid "hour"
+msgstr "time"
+
+msgid "hours"
+msgstr "timer"
+
+msgid "blocking resumed"
+msgstr "blokering genoptaget"
+
+msgid "Resume"
+msgstr "Genoptag"
+
+msgid "Edit"
+msgstr "Rediger"
+
+msgid "Delete rule"
+msgstr "Slet regel"
+
+msgid "deleted"
+msgstr "slettet"
+
+msgid "Delete"
+msgstr "Slet"
+
+msgid "Controlled Devices"
+msgstr "Kontrollerede enheder"
+
+msgid "Add Rule"
+msgstr "Tilføj regel"
+
+msgid "Add New Rule"
+msgstr "Tilføj ny regel"
+
+msgid "Device Name"
+msgstr "Enhedsnavn"
+
+msgid "e.g. Kids iPad"
+msgstr "f.eks. Børnenes iPad"
+
+msgid "-- Select a device --"
+msgstr "-- Vælg en enhed --"
+
+msgid "or"
+msgstr "eller"
+
+msgid "Block Schedule"
+msgstr "Blokeringsplan"
+
+msgid "Cancel"
+msgstr "Annuller"
+
+msgid "Please enter a device name."
+msgstr "Indtast venligst et enhedsnavn."
+
+msgid "Please select or enter a MAC address."
+msgstr "Vælg eller indtast venligst en MAC-adresse."
+
+msgid "Please configure at least one schedule."
+msgstr "Konfigurer venligst mindst én tidsplan."
+
+msgid "added"
+msgstr "tilføjet"
+
+msgid "Edit Rule"
+msgstr "Rediger regel"
+
+msgid "MAC Address"
+msgstr "MAC-adresse"
+
+msgid "updated"
+msgstr "opdateret"
+
+msgid "Save Changes"
+msgstr "Gem ændringer"
+
+msgid "Package allows the user to manage parental control rules - block internet access for selected devices on a schedule and grant temporary bonus time."
+msgstr "Pakken gør det muligt for brugeren at administrere regler for forældrekontrol - blokere internetadgang for valgte enheder ud fra en tidsplan og tildele midlertidig bonustid."
+
+msgid "Parental Control Service"
+msgstr "Forældrekontroltjeneste"
+
+msgid "Bonus Time"
+msgstr "Bonustid"
+
+msgid "Add time"
+msgstr "Tilføj tid"
+
+msgid "Paused on"
+msgstr "Sat på pause den"
+
+msgid "blocking has been paused on"
+msgstr "blokering er blevet sat på pause den"
+
+msgid "From hour"
+msgstr "Fra klokken"
+
+msgid "to hour"
+msgstr "til klokken"
+
+msgid "MAC (or add manually)"
+msgstr "MAC (eller tilføj manuelt)"

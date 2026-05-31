@@ -1,0 +1,262 @@
+msgid ""
+msgstr ""
+"Language-Team: Rafał Wabik (IceG)\n"
+"Language: nl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+msgid "Mon"
+msgstr "Ma"
+
+msgid "Tue"
+msgstr "Di"
+
+msgid "Wed"
+msgstr "Wo"
+
+msgid "Thu"
+msgstr "Do"
+
+msgid "Fri"
+msgstr "Vr"
+
+msgid "Sat"
+msgstr "Za"
+
+msgid "Sun"
+msgstr "Zo"
+
+msgid "Device"
+msgstr "Apparaat"
+
+msgid "Schedule"
+msgstr "Schema"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Blocked"
+msgstr "Blokkering"
+
+msgid "Enabled"
+msgstr "Ingeschakeld"
+
+msgid "Override"
+msgstr "Onderbreken"
+
+msgid "h"
+msgstr "u"
+
+msgid "m"
+msgstr "m"
+
+msgid "B"
+msgstr "B"
+
+msgid "KB"
+msgstr "KB"
+
+msgid "MB"
+msgstr "MB"
+
+msgid "GB"
+msgstr "GB"
+
+msgid "M"
+msgstr "M"
+
+msgid "K"
+msgstr "K"
+
+msgid "Every day"
+msgstr "Elke dag"
+
+msgid "Mon-Fri"
+msgstr "Ma-Vr"
+
+msgid "Sat-Sun"
+msgstr "Za-Zo"
+
+msgid "Paused"
+msgstr "Gepauzeerd"
+
+msgid "Scheduled"
+msgstr "Gepland"
+
+msgid "Inactive"
+msgstr "Inactief"
+
+msgid "Remove"
+msgstr "Verwijderen"
+
+msgid "From"
+msgstr "Van"
+
+msgid "to"
+msgstr "tot"
+
+msgid "Add Schedule"
+msgstr "Schema toevoegen"
+
+msgid "Parental Control"
+msgstr "Ouderlijk toezicht"
+
+msgid "Parental control disabled"
+msgstr "Ouderlijk toezicht uitgeschakeld"
+
+msgid "Parental control enabled"
+msgstr "Ouderlijk toezicht ingeschakeld"
+
+msgid "Disable"
+msgstr "Uitschakelen"
+
+msgid "Enable"
+msgstr "Inschakelen"
+
+msgid "Active"
+msgstr "Actief"
+
+msgid "Disabled"
+msgstr "Uitgeschakeld"
+
+msgid "No parental control rules configured."
+msgstr "Geen regels voor ouderlijk toezicht geconfigureerd."
+
+msgid "Moved"
+msgstr "Verplaatst"
+
+msgid "Move up"
+msgstr "Omhoog verplaatsen"
+
+msgid "up"
+msgstr "omhoog"
+
+msgid "Drag to reorder"
+msgstr "Sleep om de volgorde te wijzigen"
+
+msgid "Move down"
+msgstr "Omlaag verplaatsen"
+
+msgid "down"
+msgstr "omlaag"
+
+msgid "pkts"
+msgstr "pkkts"
+
+msgid "enabled"
+msgstr "ingeschakeld"
+
+msgid "disabled"
+msgstr "uitgeschakeld"
+
+msgid "paused for"
+msgstr "gepauzeerd voor"
+
+msgid "Pause"
+msgstr "Pauzeren"
+
+msgid "min"
+msgstr "min"
+
+msgid "hour"
+msgstr "uur"
+
+msgid "hours"
+msgstr "uur"
+
+msgid "blocking resumed"
+msgstr "blokkering hervat"
+
+msgid "Resume"
+msgstr "Hervatten"
+
+msgid "Edit"
+msgstr "Bewerken"
+
+msgid "Delete rule"
+msgstr "Regel verwijderen"
+
+msgid "deleted"
+msgstr "verwijderd"
+
+msgid "Delete"
+msgstr "Verwijderen"
+
+msgid "Controlled Devices"
+msgstr "Beheerde apparaten"
+
+msgid "Add Rule"
+msgstr "Regel toevoegen"
+
+msgid "Add New Rule"
+msgstr "Nieuwe regel toevoegen"
+
+msgid "Device Name"
+msgstr "Apparaatnaam"
+
+msgid "e.g. Kids iPad"
+msgstr "bijv. iPad van kinderen"
+
+msgid "-- Select a device --"
+msgstr "-- Selecteer een apparaat --"
+
+msgid "or"
+msgstr "of"
+
+msgid "Block Schedule"
+msgstr "Blokkageschema"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Please enter a device name."
+msgstr "Voer een apparaatnaam in."
+
+msgid "Please select or enter a MAC address."
+msgstr "Selecteer of voer een MAC-adres in."
+
+msgid "Please configure at least one schedule."
+msgstr "Configureer minimaal één schema."
+
+msgid "added"
+msgstr "toegevoegd"
+
+msgid "Edit Rule"
+msgstr "Regel bewerken"
+
+msgid "MAC Address"
+msgstr "MAC-adres"
+
+msgid "updated"
+msgstr "bijgewerkt"
+
+msgid "Save Changes"
+msgstr "Wijzigingen opslaan"
+
+msgid "Package allows the user to manage parental control rules - block internet access for selected devices on a schedule and grant temporary bonus time."
+msgstr "Pakket stelt de gebruiker in staat om regels voor ouderlijk toezicht te beheren - internettoegang voor geselecteerde apparaten blokkeren volgens een schema en tijdelijke bonustijd verlenen."
+
+msgid "Parental Control Service"
+msgstr "Dienst voor ouderlijk toezicht"
+
+msgid "Bonus Time"
+msgstr "Bonustijd"
+
+msgid "Add time"
+msgstr "Tijd toevoegen"
+
+msgid "Paused on"
+msgstr "Gepauzeerd op"
+
+msgid "blocking has been paused on"
+msgstr "blokkering is gepauzeerd op"
+
+msgid "From hour"
+msgstr "Vanaf uur"
+
+msgid "to hour"
+msgstr "tot uur"
+
+msgid "MAC (or add manually)"
+msgstr "MAC (of handmatig toevoegen)"
