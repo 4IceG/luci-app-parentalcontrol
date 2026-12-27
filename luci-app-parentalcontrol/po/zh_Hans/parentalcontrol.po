@@ -45,6 +45,12 @@ msgstr "已启用"
 msgid "Override"
 msgstr "覆盖/例外"
 
+msgid "min."
+msgstr "分钟"
+
+msgid "hrs."
+msgstr "小时"
+
 msgid "h"
 msgstr "小时"
 

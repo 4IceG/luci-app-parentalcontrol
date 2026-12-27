@@ -45,6 +45,12 @@ msgstr "Ingeschakeld"
 msgid "Override"
 msgstr "Onderbreken"
 
+msgid "min."
+msgstr "min."
+
+msgid "hrs."
+msgstr "uur"
+
 msgid "h"
 msgstr "u"
 

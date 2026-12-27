@@ -45,6 +45,12 @@ msgstr "Aktiveret"
 msgid "Override"
 msgstr "Tilsidesættelse"
 
+msgid "min."
+msgstr "min."
+
+msgid "hrs."
+msgstr "t."
+
 msgid "h"
 msgstr "t"
 

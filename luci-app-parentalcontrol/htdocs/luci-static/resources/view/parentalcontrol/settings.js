@@ -4,25 +4,27 @@
 'require ui';
 'require poll';
 
-let callGetStatus    = rpc.declare({ object: 'parentalcontrol', method: 'get_status',    expect: {} });
-let callListDevices  = rpc.declare({ object: 'parentalcontrol', method: 'list_devices',  expect: {} });
-let callToggleGlobal = rpc.declare({ object: 'parentalcontrol', method: 'toggle_global', params: ['enabled'] });
-let callToggleRule   = rpc.declare({ object: 'parentalcontrol', method: 'toggle_rule',   params: ['section', 'enabled'] });
-let callSetOverride  = rpc.declare({ object: 'parentalcontrol', method: 'set_override',  params: ['section', 'minutes'] });
-let callCancelOverride = rpc.declare({ object: 'parentalcontrol', method: 'cancel_override', params: ['section'] });
-let callAddRule      = rpc.declare({ object: 'parentalcontrol', method: 'add_rule',      params: ['name', 'mac', 'schedules', 'enabled'] });
-let callUpdateRule   = rpc.declare({ object: 'parentalcontrol', method: 'update_rule',   params: ['section', 'name', 'schedules', 'enabled'] });
-let callDeleteRule   = rpc.declare({ object: 'parentalcontrol', method: 'delete_rule',   params: ['section'] });
-let callMoveRule     = rpc.declare({ object: 'parentalcontrol', method: 'move_rule',     params: ['section', 'direction'] });
-let callReorderRule  = rpc.declare({ object: 'parentalcontrol', method: 'reorder_rule',  params: ['section', 'position'] });
+var callGetStatus = rpc.declare({ object: 'parentalcontrol', method: 'get_status', expect: {} });
+var callListDevices = rpc.declare({ object: 'parentalcontrol', method: 'list_devices', expect: {} });
+var callToggleGlobal = rpc.declare({ object: 'parentalcontrol', method: 'toggle_global', params: ['enabled'] });
+var callToggleRule = rpc.declare({ object: 'parentalcontrol', method: 'toggle_rule', params: ['section', 'enabled'] });
+var callSetOverride = rpc.declare({ object: 'parentalcontrol', method: 'set_override', params: ['section', 'minutes'] });
+var callCancelOverride = rpc.declare({ object: 'parentalcontrol', method: 'cancel_override', params: ['section'] });
+var callAddRule = rpc.declare({ object: 'parentalcontrol', method: 'add_rule', params: ['name', 'mac', 'schedules', 'enabled'] });
+var callUpdateRule = rpc.declare({ object: 'parentalcontrol', method: 'update_rule', params: ['section', 'name', 'schedules', 'enabled'] });
+var callDeleteRule = rpc.declare({ object: 'parentalcontrol', method: 'delete_rule', params: ['section'] });
+var callMoveRule = rpc.declare({ object: 'parentalcontrol', method: 'move_rule', params: ['section', 'direction'] });
+var callReorderRule = rpc.declare({ object: 'parentalcontrol', method: 'reorder_rule', params: ['section', 'position'] });
 
-const DAY_NAMES  = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-const DAY_LABELS = [_('Mon'), _('Tue'), _('Wed'), _('Thu'), _('Fri'), _('Sat'), _('Sun')];
+var appName = 'parentalcontrol';
 
-let CSS = '\
-.pc-header { display:flex; align-items:center; gap:12px; padding:12px 16px; border:1px solid rgba(255,255,255,0.08); border-radius:6px; margin-bottom:20px; }\
-.pc-header-label { font-weight:600; font-size:15px; }\
-.pc-header-status { font-size:13px; font-weight:600; }\
+var callInitStatus = rpc.declare({ object: 'luci', method: 'getInitList', params: ['name'], expect: { '': {} } });
+var callInitAction = rpc.declare({ object: 'luci', method: 'setInitAction', params: ['name', 'action'], expect: { result: false } });
+
+var DAY_NAMES = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+var DAY_LABELS = [_('Mon'), _('Tue'), _('Wed'), _('Thu'), _('Fri'), _('Sat'), _('Sun')];
+
+var CSS = '\
 .pc-mac { font-family:monospace; font-size:12px; opacity:0.5; }\
 .pc-sched-line { display:block; font-size:13px; line-height:1.6; }\
 :root {\
@@ -109,7 +111,6 @@ let CSS = '\
 .pc-stats-bytes { opacity:0.5; }\
 \
 @media screen and (max-device-width: 600px) {\
-  .pc-header { flex-wrap:wrap; gap:8px; padding:10px 12px; }\
   .pc-modal { width:95vw; max-height:90vh; }\
   .pc-modal-body { padding:14px; }\
   .pc-modal-header { padding:12px 14px; }\
@@ -137,36 +138,39 @@ let CSS = '\
 ';
 
 function addPcDarkModeStyles() {
-	const style = document.createElement('style');
+	var style = document.createElement('style');
 	style.type = 'text/css';
-	style.textContent = `
-		:root {
-			--pc-badge-blocked-bg:    #ef5350;
-			--pc-badge-override-bg:   #ff9800;
-			--pc-badge-inactive-bg:   #546e7a;
-			--pc-badge-scheduled-bg:  #1565c0;
-			--pc-badge-text:          #ffffff;
-			--pc-badge-shadow:        0 1px 2px rgba(0,0,0,.4), 0 2px 6px rgba(0,0,0,.25);
-			--pc-badge-border-blocked:    transparent;
-			--pc-badge-border-override:   transparent;
-			--pc-badge-border-inactive:   transparent;
-			--pc-badge-border-scheduled:  transparent;
-		}
-		:root[data-darkmode="true"] {
-			--pc-badge-blocked-bg:    rgba(239,83,80,0.28);
-			--pc-badge-override-bg:   rgba(255,152,0,0.28);
-			--pc-badge-inactive-bg:   rgba(84,110,122,0.28);
-			--pc-badge-scheduled-bg:  rgba(21,101,192,0.28);
-			--pc-badge-text:          #e5e7eb;
-			--pc-badge-shadow:        0 1px 2px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.22);
-			--pc-badge-border-blocked:    rgba(239,83,80,0.6);
-			--pc-badge-border-override:   rgba(255,152,0,0.6);
-			--pc-badge-border-inactive:   rgba(255,255,255,0.3);
-			--pc-badge-border-scheduled:  rgba(21,101,192,0.6);
-		}
-	`;
+	style.textContent = '\
+		:root {\
+			--pc-badge-blocked-bg:    #ef5350;\
+			--pc-badge-override-bg:   #ff9800;\
+			--pc-badge-inactive-bg:   #546e7a;\
+			--pc-badge-scheduled-bg:  #1565c0;\
+			--pc-badge-text:          #ffffff;\
+			--pc-badge-shadow:        0 1px 2px rgba(0,0,0,.4), 0 2px 6px rgba(0,0,0,.25);\
+			--pc-badge-border-blocked:    transparent;\
+			--pc-badge-border-override:   transparent;\
+			--pc-badge-border-inactive:   transparent;\
+			--pc-badge-border-scheduled:  transparent;\
+		}\
+		:root[data-darkmode="true"] {\
+			--pc-badge-blocked-bg:    rgba(239,83,80,0.28);\
+			--pc-badge-override-bg:   rgba(255,152,0,0.28);\
+			--pc-badge-inactive-bg:   rgba(84,110,122,0.28);\
+			--pc-badge-scheduled-bg:  rgba(21,101,192,0.28);\
+			--pc-badge-text:          #e5e7eb;\
+			--pc-badge-shadow:        0 1px 2px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.22);\
+			--pc-badge-border-blocked:    rgba(239,83,80,0.6);\
+			--pc-badge-border-override:   rgba(255,152,0,0.6);\
+			--pc-badge-border-inactive:   rgba(255,255,255,0.3);\
+			--pc-badge-border-scheduled:  rgba(21,101,192,0.6);\
+		}\
+	';
 	document.head.appendChild(style);
 }
+
+const btnStyleEnabled  = 'btn cbi-button-save';
+const btnStyleDisabled = 'btn cbi-button-reset';
 
 function popTimeout(a, message, timeout, severity) {
 	ui.addTimeLimitedNotification(a, message, timeout, severity);
@@ -174,17 +178,25 @@ function popTimeout(a, message, timeout, severity) {
 
 function formatDuration(seconds) {
 	if (seconds <= 0) return '';
-	let h = Math.floor(seconds / 3600);
-	let m = Math.floor((seconds % 3600) / 60);
+	var h = Math.floor(seconds / 3600);
+	var m = Math.floor((seconds % 3600) / 60);
 	if (h > 0 && m > 0) return h + _('h') + ' ' + m + _('m');
 	if (h > 0) return h + _('h');
 	return m + _('m');
 }
 
+function formatOverrideMinutes(m) {
+	if (m >= 60) {
+		var h = m / 60;
+		return h + ' ' + _('hrs.');
+	}
+	return m + ' ' + _('min.');
+}
+
 function formatBytes(bytes) {
 	if (bytes === 0) return '0 ' + _('B');
-	let units = [_('B'), _('KB'), _('MB'), _('GB')];
-	let i = 0;
+	var units = [_('B'), _('KB'), _('MB'), _('GB')];
+	var i = 0;
 	while (bytes >= 1024 && i < units.length - 1) { bytes /= 1024; i++; }
 	return (i === 0 ? bytes : bytes.toFixed(1)) + ' ' + units[i];
 }
@@ -196,18 +208,18 @@ function formatPackets(packets) {
 }
 
 function compactDays(dayList) {
-	const order  = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
-	const labels = { mon: _('Mon'), tue: _('Tue'), wed: _('Wed'), thu: _('Thu'), fri: _('Fri'), sat: _('Sat'), sun: _('Sun') };
-	let sorted = dayList.slice().sort((a, b) => order.indexOf(a) - order.indexOf(b));
+	var order = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+	var labels = { mon: _('Mon'), tue: _('Tue'), wed: _('Wed'), thu: _('Thu'), fri: _('Fri'), sat: _('Sat'), sun: _('Sun') };
+	var sorted = dayList.slice().sort(function(a, b) { return order.indexOf(a) - order.indexOf(b); });
 	if (sorted.length === 7) return _('Every day');
 	if (sorted.length === 5 && sorted.join(',') === 'mon,tue,wed,thu,fri') return _('Mon-Fri');
 	if (sorted.length === 2 && sorted.join(',') === 'sat,sun') return _('Sat-Sun');
-	let ranges = [], i = 0;
+	var ranges = [], i = 0;
 	while (i < sorted.length) {
-		let start = i;
+		var start = i;
 		while (i + 1 < sorted.length && order.indexOf(sorted[i + 1]) === order.indexOf(sorted[i]) + 1) i++;
 		if (i - start >= 2) ranges.push(labels[sorted[start]] + '-' + labels[sorted[i]]);
-		else for (let j = start; j <= i; j++) ranges.push(labels[sorted[j]]);
+		else for (var j = start; j <= i; j++) ranges.push(labels[sorted[j]]);
 		i++;
 	}
 	return ranges.join(', ');
@@ -216,21 +228,31 @@ function compactDays(dayList) {
 function formatScheduleLines(scheduleStr) {
 	if (!scheduleStr) return ['-'];
 	return scheduleStr.split('|').map(function(s) {
-		let parts = s.trim().split(' ');
+		var parts = s.trim().split(' ');
 		if (parts.length < 2) return s;
 		return compactDays(parts[0].split(',')) + ' ' + parts[1];
 	});
 }
 
 function statusBadge(status, overrideRemaining) {
-	let cls, text;
+	var cls, text;
 	switch (status) {
-		case 'active':    cls = 'pc-badge pc-badge-blocked';  text = '🔒 ' + _('Blocked'); break;
-		case 'override':  cls = 'pc-badge pc-badge-override';
-			let mins = Math.floor(overrideRemaining / 60);
-			text = _('Paused on') + ' (' + mins + 'min)'; break;
-		case 'scheduled': cls = 'pc-badge pc-badge-scheduled'; text = _('Scheduled'); break;
-		default:          cls = 'pc-badge pc-badge-inactive';  text = _('Inactive');
+		case 'active':
+			cls = 'pc-badge pc-badge-blocked';
+			text = '🔒 ' + _('Blocked');
+			break;
+		case 'override':
+			cls = 'pc-badge pc-badge-override';
+			var mins = Math.floor(overrideRemaining / 60);
+			text = _('Paused on') + ' (' + mins + 'min)';
+			break;
+		case 'scheduled':
+			cls = 'pc-badge pc-badge-scheduled';
+			text = _('Scheduled');
+			break;
+		default:
+			cls = 'pc-badge pc-badge-inactive';
+			text = _('Inactive');
 	}
 	return E('span', { 'class': cls }, text);
 }
@@ -238,31 +260,33 @@ function statusBadge(status, overrideRemaining) {
 function parseSchedules(scheduleStr) {
 	if (!scheduleStr) return [];
 	return scheduleStr.split('|').map(function(s) {
-		let parts = s.trim().split(' ');
-		let days  = parts[0] ? parts[0].split(',') : [];
-		let times = parts[1] ? parts[1].split('-') : ['22:00', '07:00'];
+		var parts = s.trim().split(' ');
+		var days = parts[0] ? parts[0].split(',') : [];
+		var times = parts[1] ? parts[1].split('-') : ['22:00', '07:00'];
 		return { days: days, start: times[0], end: times[1] || '07:00' };
 	});
 }
 
+// --- Schedule editor ---
+
 function renderScheduleBlock(prefix, idx, sched, showRemove) {
-	let block  = E('div', { 'class': 'pc-sched-block', 'data-sched-idx': idx });
-	let header = E('div', { 'class': 'pc-sched-block-header' });
+	var block = E('div', { 'class': 'pc-sched-block', 'data-sched-idx': idx });
+	var header = E('div', { 'class': 'pc-sched-block-header' });
 	header.appendChild(E('span', { 'class': 'pc-sched-block-title' }, _('Schedule') + ' ' + (idx + 1)));
 	if (showRemove) {
 		header.appendChild(E('button', {
 			'class': 'btn cbi-button-remove',
-			'click': function() { let c = block.parentNode; block.remove(); renumberBlocks(c, prefix); }
+			'click': function() { var c = block.parentNode; block.remove(); renumberBlocks(c, prefix); }
 		}, _('Delete')));
 	}
 	block.appendChild(header);
 
-	let dayRow       = E('div', { 'class': 'pc-day-checks' });
-	let hiddenInputs = E('div', { 'style': 'display:none;' });
+	var dayRow = E('div', { 'class': 'pc-day-checks' });
+	var hiddenInputs = E('div', { 'style': 'display:none;' });
 	DAY_NAMES.forEach(function(d, i) {
-		let active = sched.days.indexOf(d) >= 0;
-		let hi = E('input', { 'type': 'hidden', 'name': prefix + '_day_' + idx + '_' + d, 'value': active ? '1' : '', 'data-hidden-day': d });
-		let btn = E('span', {
+		var active = sched.days.indexOf(d) >= 0;
+		var hi = E('input', { 'type': 'hidden', 'name': prefix + '_day_' + idx + '_' + d, 'value': active ? '1' : '', 'data-hidden-day': d });
+		var btn = E('span', {
 			'class': 'pc-day-btn' + (active ? ' active' : ''), 'data-day': d, 'data-prefix': prefix, 'data-idx': idx,
 			'click': function() {
 				btn.classList.toggle('active');
@@ -285,20 +309,20 @@ function renderScheduleBlock(prefix, idx, sched, showRemove) {
 }
 
 function renumberBlocks(container, prefix) {
-	let blocks = container.querySelectorAll('.pc-sched-block');
+	var blocks = container.querySelectorAll('.pc-sched-block');
 	blocks.forEach(function(block, newIdx) {
 		block.setAttribute('data-sched-idx', newIdx);
-		let title = block.querySelector('.pc-sched-block-title');
+		var title = block.querySelector('.pc-sched-block-title');
 		if (title) title.textContent = _('Schedule') + ' ' + (newIdx + 1);
 		DAY_NAMES.forEach(function(d) {
-			let inp = block.querySelector('[name*="_day_"][name$="_' + d + '"]');
+			var inp = block.querySelector('[name*="_day_"][name$="_' + d + '"]');
 			if (inp) inp.name = prefix + '_day_' + newIdx + '_' + d;
 		});
-		let s = block.querySelector('[name*="_start_"]');
+		var s = block.querySelector('[name*="_start_"]');
 		if (s) s.name = prefix + '_start_' + newIdx;
-		let e = block.querySelector('[name*="_end_"]');
+		var e = block.querySelector('[name*="_end_"]');
 		if (e) e.name = prefix + '_end_' + newIdx;
-		let rb = block.querySelector('.pc-sched-block-remove');
+		var rb = block.querySelector('.pc-sched-block-remove');
 		if (rb) rb.style.display = blocks.length <= 1 ? 'none' : '';
 	});
 }
@@ -306,8 +330,8 @@ function renumberBlocks(container, prefix) {
 function renderScheduleEditor(prefix, schedules, onChangeCallback) {
 	if (!schedules || schedules.length === 0)
 		schedules = [{ days: ['mon', 'tue', 'wed', 'thu', 'fri'], start: '22:00', end: '07:00' }];
-	let wrapper = E('div');
-	let bd = E('div', { 'class': 'pc-sched-blocks' });
+	var wrapper = E('div');
+	var bd = E('div', { 'class': 'pc-sched-blocks' });
 	schedules.forEach(function(sched, idx) {
 		bd.appendChild(renderScheduleBlock(prefix, idx, sched, schedules.length > 1));
 	});
@@ -316,12 +340,12 @@ function renderScheduleEditor(prefix, schedules, onChangeCallback) {
 		'class': 'btn cbi-button-action important', 'style': 'margin-top:4px;',
 		'click': function(ev) {
 			ev.preventDefault();
-			let n = bd.querySelectorAll('.pc-sched-block').length;
+			var n = bd.querySelectorAll('.pc-sched-block').length;
 			bd.appendChild(renderScheduleBlock(prefix, n, { days: ['sat', 'sun'], start: '22:00', end: '08:00' }, true));
 			renumberBlocks(bd, prefix);
 			if (onChangeCallback) {
 				setTimeout(function() {
-					let dayBtns = bd.querySelectorAll('.pc-day-btn');
+					var dayBtns = bd.querySelectorAll('.pc-day-btn');
 					dayBtns.forEach(function(btn) {
 						if (!btn.hasListener) {
 							btn.addEventListener('click', onChangeCallback);
@@ -336,14 +360,14 @@ function renderScheduleEditor(prefix, schedules, onChangeCallback) {
 }
 
 function collectSchedules(container, prefix) {
-	let schedules = [], idx = 0;
+	var schedules = [], idx = 0;
 	while (true) {
-		let si = container.querySelector('[name="' + prefix + '_start_' + idx + '"]');
+		var si = container.querySelector('[name="' + prefix + '_start_' + idx + '"]');
 		if (!si) break;
-		let ei   = container.querySelector('[name="' + prefix + '_end_' + idx + '"]');
-		let days = [];
+		var ei = container.querySelector('[name="' + prefix + '_end_' + idx + '"]');
+		var days = [];
 		DAY_NAMES.forEach(function(d) {
-			let inp = container.querySelector('[name="' + prefix + '_day_' + idx + '_' + d + '"]');
+			var inp = container.querySelector('[name="' + prefix + '_day_' + idx + '_' + d + '"]');
 			if (inp && inp.value === '1') days.push(d);
 		});
 		if (days.length > 0 && si.value && ei.value)
@@ -353,11 +377,13 @@ function collectSchedules(container, prefix) {
 	return schedules.length > 0 ? schedules.join('|') : null;
 }
 
+// --- Modal ---
+
 function showModal(title, contentFn, footerFn) {
-	let body = E('div', { 'class': 'cbi-section', 'style': 'min-width:480px; max-width:680px; width:100%; box-sizing:border-box;' });
+	var body = E('div', { 'class': 'cbi-section', 'style': 'min-width:480px; max-width:680px; width:100%; box-sizing:border-box;' });
 	contentFn(body);
 
-	let closeModal = function() {
+	var closeModal = function() {
 		try {
 			ui.hideModal();
 		} catch(e) {
@@ -365,25 +391,47 @@ function showModal(title, contentFn, footerFn) {
 		}
 	};
 
-	let footer = E('div', { 'style': 'display:flex; gap:8px; justify-content:flex-end; margin-top:16px; padding-top:12px; border-top:1px solid rgba(128,128,128,0.2);' });
+	var footer = E('div', { 'style': 'display:flex; gap:8px; justify-content:flex-end; margin-top:16px; padding-top:12px; border-top:1px solid rgba(128,128,128,0.2);' });
 	footerFn(footer, body, closeModal);
 
 	ui.showModal(title, [body, footer], 'cbi-modal');
 	return { close: closeModal };
 }
 
-let _cachedDevices  = [];
-let _tableContainer = null;
-let _globalContainer = null;
+// --- Main ---
+
+var _cachedDevices = [];
+var _tableContainer = null;
+
+var _serviceEnabled     = false;
+var _serviceStatusLabel = E('em', { 'id': 'serviceStatusLabel' });
+var _serviceButton      = null;
+
+var _initEnabled = false;
+var _initButton  = null;
+
+function getInitStatus() {
+	return callInitStatus(appName).then(function(res) {
+		if (res && res[appName])
+			return !!res[appName].enabled;
+		throw _('Command failed');
+	}).catch(function(e) {
+		ui.addNotification(null,
+			E('p', _('Failed to get %s init status: %s').format(appName, e)),
+			'warning'
+		);
+		return false;
+	});
+}
 
 function refreshView() {
 	return Promise.all([callGetStatus(), callListDevices()]).then(function(data) {
-		let status     = data[0] || {};
-		let deviceData = data[1] || {};
-		if (_globalContainer) renderGlobal(_globalContainer, status.global_enabled);
-		if (_tableContainer)  renderTable(_tableContainer, status.rules || [], status.global_enabled);
+		var status = data[0] || {};
+		var deviceData = data[1] || {};
+		setServiceStatus(status.global_enabled);
+		if (_tableContainer) renderTable(_tableContainer, status.rules || [], status.global_enabled);
 		_cachedDevices = (deviceData.devices || []).slice().sort(function(a, b) {
-			let an = a.hostname || '', bn = b.hostname || '';
+			var an = a.hostname || '', bn = b.hostname || '';
 			if (an && !bn) return -1;
 			if (!an && bn) return 1;
 			return an.localeCompare(bn);
@@ -391,26 +439,107 @@ function refreshView() {
 	});
 }
 
-function renderGlobal(container, globalEnabled) {
-	container.innerHTML = '';
-	container.appendChild(E('span', { 'class': 'pc-header-label' }, _('Parental Control Service') + ':'));
-	container.appendChild(E('button', {
-		'class': globalEnabled ? 'btn cbi-button-remove' : 'btn cbi-button-add',
-		'click': function() {
-			callToggleGlobal(globalEnabled ? 0 : 1).then(function() {
-				popTimeout(null, E('p', {}, globalEnabled ? _('Parental control disabled') : _('Parental control enabled')), 5000, 'info');
-				refreshView();
-			});
-		}
-	}, globalEnabled ? _('Disable') : _('Enable')));
-	container.appendChild(E('span', {
-		'class': 'pc-header-status',
-		'style': 'color:' + (globalEnabled ? '#66bb6a' : '#888')
-	}, globalEnabled ? _('Active') : _('Disabled')));
+function setServiceStatus(enabled) {
+	_serviceEnabled = !!enabled;
+
+	_serviceStatusLabel.textContent = _serviceEnabled ? _('Active') : _('Inactive');
+
+	if (_serviceButton) {
+		_serviceButton.className   = _serviceEnabled ? btnStyleEnabled : btnStyleDisabled;
+		_serviceButton.textContent = _serviceEnabled ? _('Enabled') : _('Disabled');
+	}
+}
+
+function handleServiceAction() {
+	var enable = !_serviceEnabled;
+
+	return callToggleGlobal(enable ? 1 : 0).then(function() {
+		setServiceStatus(enable);
+		popTimeout(null, E('p', {}, enable ? _('Parental control enabled') : _('Parental control disabled')), 5000, 'info');
+		return refreshView();
+	}).catch(function(e) {
+		ui.addNotification(null,
+			E('p', _('Service action failed "%s": %s').format(enable ? 'enable' : 'disable', e)),
+			'warning'
+		);
+	});
+}
+
+function setInitStatus(enabled) {
+	_initEnabled = !!enabled;
+
+	if (_initButton) {
+		_initButton.className   = _initEnabled ? btnStyleEnabled : btnStyleDisabled;
+		_initButton.textContent = _initEnabled ? _('Enabled') : _('Disabled');
+	}
+}
+
+function handleInitAction() {
+	var action = _initEnabled ? 'disable' : 'enable';
+
+	return callInitAction(appName, action).then(function(success) {
+		if (!success)
+			throw _('Command failed');
+		setInitStatus(!_initEnabled);
+	}).catch(function(e) {
+		ui.addNotification(null,
+			E('p', _('Service action failed "%s %s": %s').format(appName, action, e)),
+			'warning'
+		);
+	});
+}
+
+function renderServiceBlock() {
+	_serviceButton = E('button', {
+		'class': btnStyleDisabled,
+		'click': ui.createHandlerFn(null, handleServiceAction),
+	}, _('Disabled'));
+
+	_initButton = E('button', {
+		'class': btnStyleDisabled,
+		'click': ui.createHandlerFn(null, handleInitAction),
+	}, _('Disabled'));
+
+	return E('div', { 'class': 'cbi-section' }, [
+		E('div', { 'class': 'cbi-section-node' }, [
+			E('div', { 'class': 'cbi-value' }, [
+				E('label', { 'class': 'cbi-value-title', 'for': 'serviceStatusLabel' },
+					_('Service')
+				),
+				E('div', { 'class': 'cbi-value-field' },
+					_serviceStatusLabel
+				),
+			]),
+			E('div', { 'class': 'cbi-value' }, [
+				E('label', { 'class': 'cbi-value-title', 'for': 'serviceButton' },
+					_('Parental Control Service')
+				),
+				E('div', { 'class': 'cbi-value-field' }, [
+					E('div', {}, _serviceButton),
+					E('input', {
+						'id'  : 'serviceButton',
+						'type': 'hidden',
+					}),
+				]),
+			]),
+			E('div', { 'class': 'cbi-value' }, [
+				E('label', { 'class': 'cbi-value-title', 'for': 'initButton' },
+					_('Run service at startup')
+				),
+				E('div', { 'class': 'cbi-value-field' }, [
+					E('div', {}, _initButton),
+					E('input', {
+						'id'  : 'initButton',
+						'type': 'hidden',
+					}),
+				]),
+			]),
+		]),
+	]);
 }
 
 function openAddModal() {
-	let addRuleBtn = null;
+	var addRuleBtn = null;
 
 	showModal(_('Add New Rule'), function(body) {
 		body.appendChild(E('div', { 'class': 'pc-modal-error', 'style': 'display:none;' }));
@@ -420,7 +549,7 @@ function openAddModal() {
 			E('div', { 'class': 'cbi-value-field' }, [
 				E('input', { 'type': 'text', 'name': 'rule_name', 'placeholder': _('e.g. Kids iPad'), 'class': 'cbi-input-text',
 					'input': function() {
-						let err = body.querySelector('.pc-modal-error');
+						var err = body.querySelector('.pc-modal-error');
 						if (err) err.style.display = 'none';
 						validateAddForm();
 					}
@@ -431,28 +560,28 @@ function openAddModal() {
 			E('label', { 'class': 'cbi-value-title' }, _('Device')),
 			E('div', { 'class': 'cbi-value-field' }, [
 				(function() {
-					let sel = E('select', { 'name': 'rule_mac', 'class': 'cbi-input-select', 'style': 'width:100%;',
+					var sel = E('select', { 'name': 'rule_mac', 'class': 'cbi-input-select', 'style': 'width:100%;',
 						'change': function() {
-							let opt       = sel.options[sel.selectedIndex];
-							let nameInput = body.querySelector('[name="rule_name"]');
+							var opt = sel.options[sel.selectedIndex];
+							var nameInput = body.querySelector('[name="rule_name"]');
 							if (nameInput && !nameInput.value.trim() && opt.dataset.hostname) {
 								nameInput.value = opt.dataset.hostname;
 							}
-							let err = body.querySelector('.pc-modal-error');
+							var err = body.querySelector('.pc-modal-error');
 							if (err) err.style.display = 'none';
 							validateAddForm();
 						}
 					});
 					sel.appendChild(E('option', { 'value': '' }, _('-- Select a device --')));
 					_cachedDevices.forEach(function(dev) {
-						let lbl      = dev.mac;
-						let hostname = '';
+						var lbl = dev.mac;
+						var hostname = '';
 						if (dev.hostname && dev.hostname !== 'unknown' && dev.hostname !== '') {
 							hostname = dev.hostname;
 							lbl = hostname + ' (' + dev.mac + ')';
 						}
 						if (dev.ip) lbl += ' - ' + dev.ip;
-						let opt = E('option', { 'value': dev.mac, 'data-hostname': hostname }, lbl);
+						var opt = E('option', { 'value': dev.mac, 'data-hostname': hostname }, lbl);
 						sel.appendChild(opt);
 					});
 					return sel;
@@ -464,7 +593,7 @@ function openAddModal() {
 			E('div', { 'class': 'cbi-value-field' }, [
 				E('input', { 'type': 'text', 'name': 'rule_mac_manual', 'placeholder': 'AA:BB:CC:DD:EE:FF', 'class': 'cbi-input-text',
 					'input': function() {
-						let err = body.querySelector('.pc-modal-error');
+						var err = body.querySelector('.pc-modal-error');
 						if (err) err.style.display = 'none';
 						validateAddForm();
 					}
@@ -481,7 +610,7 @@ function openAddModal() {
 		]));
 
 		setTimeout(function() {
-			let dayBtns = body.querySelectorAll('.pc-day-btn');
+			var dayBtns = body.querySelectorAll('.pc-day-btn');
 			dayBtns.forEach(function(btn) {
 				if (!btn.hasListener) {
 					btn.addEventListener('click', function() {
@@ -494,15 +623,15 @@ function openAddModal() {
 
 		function validateAddForm() {
 			try {
-				let name   = body.querySelector('[name="rule_name"]').value.trim();
-				let mac    = body.querySelector('[name="rule_mac"]').value;
-				let mm     = body.querySelector('[name="rule_mac_manual"]').value.trim();
+				var name = body.querySelector('[name="rule_name"]').value.trim();
+				var mac = body.querySelector('[name="rule_mac"]').value;
+				var mm = body.querySelector('[name="rule_mac_manual"]').value.trim();
 				if (mm) mac = mm;
-				let scheds    = collectSchedules(body, 'add');
-				let canEnable = (name && mac && scheds);
+				var scheds = collectSchedules(body, 'add');
+				var canEnable = (name && mac && scheds);
 				if (addRuleBtn) {
-					addRuleBtn.disabled           = !canEnable;
-					addRuleBtn.style.opacity      = canEnable ? '1' : '0.4';
+					addRuleBtn.disabled = !canEnable;
+					addRuleBtn.style.opacity = canEnable ? '1' : '0.4';
 					addRuleBtn.style.pointerEvents = canEnable ? 'auto' : 'none';
 				}
 			} catch(e) {
@@ -522,25 +651,25 @@ function openAddModal() {
 			'disabled': '',
 			'style': 'opacity:0.4; pointer-events:none;',
 			'click': function() {
-				let name = body.querySelector('[name="rule_name"]').value.trim();
-				let mac  = body.querySelector('[name="rule_mac"]').value;
-				let mm   = body.querySelector('[name="rule_mac_manual"]').value.trim();
+				var name = body.querySelector('[name="rule_name"]').value.trim();
+				var mac = body.querySelector('[name="rule_mac"]').value;
+				var mm = body.querySelector('[name="rule_mac_manual"]').value.trim();
 				if (mm) mac = mm;
 				if (!name) {
-					let err = body.querySelector('.pc-modal-error');
+					var err = body.querySelector('.pc-modal-error');
 					err.textContent = _('Please enter a device name.');
 					err.style.display = 'block';
 					return;
 				}
 				if (!mac) {
-					let err = body.querySelector('.pc-modal-error');
+					var err = body.querySelector('.pc-modal-error');
 					err.textContent = _('Please select or enter a MAC address.');
 					err.style.display = 'block';
 					return;
 				}
-				let scheds = collectSchedules(body, 'add');
+				var scheds = collectSchedules(body, 'add');
 				if (!scheds) {
-					let err = body.querySelector('.pc-modal-error');
+					var err = body.querySelector('.pc-modal-error');
 					err.textContent = _('Please configure at least one schedule.');
 					err.style.display = 'block';
 					return;
@@ -565,7 +694,7 @@ function openEditModal(rule) {
 			E('label', { 'class': 'cbi-value-title' }, _('Device Name')),
 			E('div', { 'class': 'cbi-value-field' }, [
 				E('input', { 'type': 'text', 'name': 'edit_name', 'value': rule.name || '', 'class': 'cbi-input-text',
-					'input': function() { let err = body.querySelector('.pc-modal-error'); if (err) err.style.display = 'none'; }
+					'input': function() { var err = body.querySelector('.pc-modal-error'); if (err) err.style.display = 'none'; }
 				})
 			])
 		]));
@@ -589,16 +718,16 @@ function openEditModal(rule) {
 		footer.appendChild(E('button', {
 			'class': 'btn cbi-button-save',
 			'click': function() {
-				let name = body.querySelector('[name="edit_name"]').value.trim();
+				var name = body.querySelector('[name="edit_name"]').value.trim();
 				if (!name) {
-					let err = body.querySelector('.pc-modal-error');
+					var err = body.querySelector('.pc-modal-error');
 					err.textContent = _('Please enter a device name.');
 					err.style.display = 'block';
 					return;
 				}
-				let scheds = collectSchedules(body, 'edit');
+				var scheds = collectSchedules(body, 'edit');
 				if (!scheds) {
-					let err = body.querySelector('.pc-modal-error');
+					var err = body.querySelector('.pc-modal-error');
 					err.textContent = _('Please configure at least one schedule.');
 					err.style.display = 'block';
 					return;
@@ -622,7 +751,7 @@ function renderTable(container, rules, globalEnabled) {
 		return;
 	}
 
-	let table = E('div', { 'class': 'table cbi-section-table pc-table' });
+	var table = E('div', { 'class': 'table cbi-section-table pc-table' });
 	table.appendChild(E('div', { 'class': 'tr table-titles' }, [
 		E('div', { 'class': 'th', 'style': 'width:30px;' }, ''),
 		E('div', { 'class': 'th' }, _('Device')),
@@ -634,10 +763,10 @@ function renderTable(container, rules, globalEnabled) {
 		E('div', { 'class': 'th cbi-section-actions' }, '')
 	]));
 
-	let dragState = { dragIdx: -1 };
+	var dragState = { dragIdx: -1 };
 
 	rules.forEach(function(rule, ruleIdx) {
-		let row = E('div', { 'class': 'tr', 'draggable': 'true', 'data-rule-idx': ruleIdx, 'data-rule-section': rule.section });
+		var row = E('div', { 'class': 'tr', 'draggable': 'true', 'data-rule-idx': ruleIdx, 'data-rule-section': rule.section });
 
 		row.addEventListener('dragstart', function(ev) {
 			dragState.dragIdx = ruleIdx;
@@ -671,19 +800,18 @@ function renderTable(container, rules, globalEnabled) {
 		row.addEventListener('drop', function(ev) {
 			ev.preventDefault();
 			row.classList.remove('pc-drag-over', 'pc-drag-over-below');
-			let fromIdx  = dragState.dragIdx;
-			let toIdx    = ruleIdx;
+			var fromIdx = dragState.dragIdx;
+			var toIdx = ruleIdx;
 			if (fromIdx === toIdx || fromIdx < 0) return;
-			let fromRule = rules[fromIdx];
+			var fromRule = rules[fromIdx];
 			callReorderRule(fromRule.section, toIdx).then(function() {
 				popTimeout(null, E('p', {}, _('Moved') + ' "' + fromRule.name + '"'), 5000, 'info');
 				refreshView();
 			});
 		});
 
-		// Reorder cell
-		let reorderCell = E('div', { 'class': 'td pc-reorder-td', 'style': 'padding:4px;flex:0 0 30px;' });
-		let cellContent = E('div', { 'class': 'pc-reorder-cell' });
+		var reorderCell = E('div', { 'class': 'td pc-reorder-td', 'style': 'padding:4px;flex:0 0 30px;' });
+		var cellContent = E('div', { 'class': 'pc-reorder-cell' });
 		cellContent.appendChild(E('button', {
 			'class': 'pc-btn-arrow', 'title': _('Move up'),
 			'disabled': ruleIdx === 0 ? '' : null,
@@ -694,10 +822,10 @@ function renderTable(container, rules, globalEnabled) {
 				});
 			}
 		}, '▲'));
-		let dragHandle = E('span', { 'class': 'pc-drag-handle', 'title': _('Drag to reorder') }, '⠿');
+		var dragHandle = E('span', { 'class': 'pc-drag-handle', 'title': _('Drag to reorder') }, '⠿');
 
 		(function(handle, srcIdx, srcRule) {
-			let touchTarget = null;
+			var touchTarget = null;
 
 			handle.addEventListener('touchstart', function(ev) {
 				ev.preventDefault();
@@ -707,17 +835,17 @@ function renderTable(container, rules, globalEnabled) {
 
 			handle.addEventListener('touchmove', function(ev) {
 				ev.preventDefault();
-				let touch = ev.touches[0];
-				let el    = document.elementFromPoint(touch.clientX, touch.clientY);
+				var touch = ev.touches[0];
+				var el = document.elementFromPoint(touch.clientX, touch.clientY);
 				if (!el) return;
 
-				let targetRow = el.closest('.tr[data-rule-idx]');
+				var targetRow = el.closest('.tr[data-rule-idx]');
 				table.querySelectorAll('.pc-drag-over, .pc-drag-over-below').forEach(function(r) {
 					r.classList.remove('pc-drag-over', 'pc-drag-over-below');
 				});
 
 				if (targetRow && targetRow !== row) {
-					let targetIdx = parseInt(targetRow.getAttribute('data-rule-idx'));
+					var targetIdx = parseInt(targetRow.getAttribute('data-rule-idx'));
 					touchTarget = targetIdx;
 					if (srcIdx < targetIdx) {
 						targetRow.classList.add('pc-drag-over-below');
@@ -760,20 +888,18 @@ function renderTable(container, rules, globalEnabled) {
 		reorderCell.appendChild(cellContent);
 		row.appendChild(reorderCell);
 
-		// Device
 		row.appendChild(E('div', { 'class': 'td', 'data-title': _('Device') }, [
 			E('div', { 'style': 'font-weight:600;' }, rule.name || '-'),
 			E('div', { 'class': 'pc-mac' }, rule.mac || '')
 		]));
 
-		// Enabled (before Schedule)
-		let enableCell = E('div', { 'class': 'td', 'data-title': _('Enabled'), 'style': 'text-align:center;' });
+		var enableCell = E('div', { 'class': 'td', 'data-title': _('Enabled'), 'style': 'text-align:center;' });
 		enableCell.appendChild(E('input', {
 			'type': 'checkbox', 'class': 'cbi-input-checkbox',
 			'checked': rule.enabled ? '' : null,
 			'change': (function(r) {
 				return function(ev) {
-					let enabling = ev.target.checked;
+					var enabling = ev.target.checked;
 					callToggleRule(r.section, enabling ? 1 : 0).then(function() {
 						popTimeout(null, E('p', {}, '"' + r.name + '" ' + (enabling ? _('enabled') : _('disabled'))), 5000, 'info');
 						refreshView();
@@ -783,20 +909,17 @@ function renderTable(container, rules, globalEnabled) {
 		}));
 		row.appendChild(enableCell);
 
-		// Schedule
-		let schedCell = E('div', { 'class': 'td', 'data-title': _('Schedule') });
+		var schedCell = E('div', { 'class': 'td', 'data-title': _('Schedule') });
 		formatScheduleLines(rule.schedules).forEach(function(line) {
 			schedCell.appendChild(E('span', { 'class': 'pc-sched-line' }, line));
 		});
 		row.appendChild(schedCell);
 
-		// Status
 		row.appendChild(E('div', { 'class': 'td', 'data-title': _('Status') }, [statusBadge(rule.status, rule.override_remaining)]));
 
-		// Blocked stats
-		let packets   = rule.blocked_packets || 0;
-		let bytes     = rule.blocked_bytes || 0;
-		let statsCell = E('div', { 'class': 'td' + (packets === 0 && bytes === 0 ? ' pc-stats-empty' : ''), 'data-title': _('Blocked') });
+		var packets = rule.blocked_packets || 0;
+		var bytes = rule.blocked_bytes || 0;
+		var statsCell = E('div', { 'class': 'td' + (packets === 0 && bytes === 0 ? ' pc-stats-empty' : ''), 'data-title': _('Blocked') });
 		if (packets > 0 || bytes > 0) {
 			statsCell.appendChild(E('div', { 'class': 'pc-stats' }, [
 				E('span', { 'class': 'pc-stats-packets' }, formatPackets(packets) + ' ' + _('pkts')),
@@ -808,18 +931,17 @@ function renderTable(container, rules, globalEnabled) {
 		}
 		row.appendChild(statsCell);
 
-		// Bonus Time
-		let overrideCell = E('div', { 'class': 'td', 'data-title': _('Bonus Time') });
-		let oc = E('div', { 'class': 'pc-override-cell' });
+		var overrideCell = E('div', { 'class': 'td', 'data-title': _('Bonus Time') });
+		var oc = E('div', { 'class': 'pc-override-cell' });
 		if (rule.enabled && rule.status === 'active') {
 			oc.appendChild(E('select', {
 				'class': 'cbi-input-select',
 				'change': (function(r) {
 					return function(ev) {
-						let m = parseInt(ev.target.value);
+						var m = parseInt(ev.target.value);
 						if (m > 0) {
 							callSetOverride(r.section, m).then(function() {
-								popTimeout(null, E('p', {}, '"' + r.name + '" ' + _('blocking has been paused on') + ' ' + (m >= 60 ? (m/60) + _('h') : m + _('m'))), 5000, 'info');
+								popTimeout(null, E('p', {}, '"' + r.name + '" ' + _('blocking has been paused on') + ' ' + formatOverrideMinutes(m)), 5000, 'info');
 								refreshView();
 							});
 						}
@@ -827,13 +949,13 @@ function renderTable(container, rules, globalEnabled) {
 				})(rule)
 			}, [
 				E('option', { 'value': '0' }, _('Add time') + '...'),
-				E('option', { 'value': '30' }, '30 ' + _('min')),
-				E('option', { 'value': '60' }, '1 ' + _('hour')),
-				E('option', { 'value': '120' }, '2 ' + _('hours'))
+				E('option', { 'value': '30' }, '30 ' + _('min.')),
+				E('option', { 'value': '60' }, '1 ' + _('hrs.')),
+				E('option', { 'value': '120' }, '2 ' + _('hrs.'))
 			]));
 		} else if (rule.status === 'override') {
-			let remaining = rule.override_remaining || 0;
-			let mins      = Math.floor(remaining / 60);
+			var remaining = rule.override_remaining || 0;
+			var mins = Math.floor(remaining / 60);
 			oc.appendChild(E('span', { 'class': 'pc-override-info' }, '⏳ (' + mins + 'min)'));
 			oc.appendChild(E('button', {
 				'class': 'btn cbi-button-action',
@@ -852,9 +974,8 @@ function renderTable(container, rules, globalEnabled) {
 		overrideCell.appendChild(oc);
 		row.appendChild(overrideCell);
 
-		// Actions
-		let actions = E('div', { 'class': 'td cbi-section-actions' });
-		let ar      = E('div', { 'class': 'pc-actions' });
+		var actions = E('div', { 'class': 'td cbi-section-actions' });
+		var ar = E('div', { 'class': 'pc-actions' });
 		ar.appendChild(E('button', {
 			'class': 'btn cbi-button-action important',
 			'click': (function(r) { return function() { openEditModal(r); }; })(rule)
@@ -882,34 +1003,34 @@ function renderTable(container, rules, globalEnabled) {
 
 return view.extend({
 	load: function() {
-		return Promise.all([callGetStatus(), callListDevices()]);
+		return Promise.all([callGetStatus(), callListDevices(), getInitStatus()]);
 	},
 
 	render: function(data) {
 		addPcDarkModeStyles();
-		let status        = data[0] || {};
-		let deviceData    = data[1] || {};
-		let rules         = status.rules || [];
-		let globalEnabled = status.global_enabled;
+		var status = data[0] || {};
+		var deviceData = data[1] || {};
+		var rules = status.rules || [];
+		var globalEnabled = status.global_enabled;
 
 		_cachedDevices = (deviceData.devices || []).slice().sort(function(a, b) {
-			let an = a.hostname || '', bn = b.hostname || '';
+			var an = a.hostname || '', bn = b.hostname || '';
 			if (an && !bn) return -1;
 			if (!an && bn) return 1;
 			return an.localeCompare(bn);
 		});
 
-		let viewEl = E('div', { 'class': 'cbi-map' });
+		var viewEl = E('div', { 'class': 'cbi-map' });
 		viewEl.appendChild(E('style', {}, CSS));
 		viewEl.appendChild(E('h2', { 'class': 'fade-in' }, _('Parental Control')));
-		viewEl.appendChild(E('div', { 'class': 'cbi-section-descr fade-in' },
+		viewEl.appendChild(E('div', { 'class': 'cbi-map-descr fade-in' },
 			_('Package allows the user to manage parental control rules - block internet access for selected devices on a schedule and grant temporary bonus time.')));
 
-		_globalContainer = E('div', { 'class': 'pc-header' });
-		renderGlobal(_globalContainer, globalEnabled);
-		viewEl.appendChild(_globalContainer);
+		viewEl.appendChild(renderServiceBlock());
+		setServiceStatus(globalEnabled);
+		setInitStatus(data[2]);
 
-		let titleRow = E('div', { 'style': 'display:flex; align-items:center; justify-content:space-between; margin:20px 0 10px;' });
+		var titleRow = E('div', { 'style': 'display:flex; align-items:center; justify-content:space-between; margin:20px 0 10px;' });
 		titleRow.appendChild(E('div', { 'class': 'pc-section-title', 'style': 'margin:0;' }, _('Controlled Devices')));
 		titleRow.appendChild(E('button', {
 			'class': 'btn cbi-button-add',

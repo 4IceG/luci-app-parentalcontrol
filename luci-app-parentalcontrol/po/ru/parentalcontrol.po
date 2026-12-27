@@ -46,6 +46,12 @@ msgstr "Включено"
 msgid "Override"
 msgstr "Приостановка"
 
+msgid "min."
+msgstr "мин."
+
+msgid "hrs."
+msgstr "ч."
+
 msgid "h"
 msgstr "ч"
 

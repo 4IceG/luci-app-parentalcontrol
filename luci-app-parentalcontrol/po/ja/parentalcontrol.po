@@ -44,6 +44,12 @@ msgstr "有効"
 msgid "Override"
 msgstr "一時解除"
 
+msgid "hrs."
+msgstr "時間"
+
+msgid "min."
+msgstr "分"
+
 msgid "h"
 msgstr "時間"
 

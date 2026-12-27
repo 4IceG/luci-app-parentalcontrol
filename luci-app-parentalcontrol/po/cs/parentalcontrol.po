@@ -45,6 +45,12 @@ msgstr "Povoleno"
 msgid "Override"
 msgstr "Dočasné zrušení"
 
+msgid "min."
+msgstr "min."
+
+msgid "hrs."
+msgstr "hod."
+
 msgid "h"
 msgstr "h"
 

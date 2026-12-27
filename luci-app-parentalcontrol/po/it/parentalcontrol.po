@@ -46,6 +46,12 @@ msgstr "Abilitato"
 msgid "Override"
 msgstr "Sostituzione"
 
+msgid "min."
+msgstr "min."
+
+msgid "hrs."
+msgstr "h"
+
 msgid "h"
 msgstr "h"
 

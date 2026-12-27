@@ -45,6 +45,12 @@ msgstr "Habilitado"
 msgid "Override"
 msgstr "Anulación"
 
+msgid "min."
+msgstr "min."
+
+msgid "hrs."
+msgstr "h"
+
 msgid "h"
 msgstr "h"
 

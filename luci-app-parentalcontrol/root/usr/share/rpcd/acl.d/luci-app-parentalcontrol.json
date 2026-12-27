@@ -4,6 +4,7 @@
 		"read": {
 			"ubus": {
 				"session": ["access", "login"],
+				"luci": ["getInitList", "setInitAction"],
 				"parentalcontrol": ["get_status", "list_devices"]
 			},
 			"uci": ["parentalcontrol"]

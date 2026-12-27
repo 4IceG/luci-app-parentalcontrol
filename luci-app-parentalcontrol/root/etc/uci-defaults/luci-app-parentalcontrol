@@ -1,23 +1,28 @@
 #!/bin/sh
 
-chmod +x /usr/libexec/rpcd/parentalcontrol >/dev/null 2>&1 &
-chmod +x /usr/libexec/parentalcontrol.sh >/dev/null 2>&1 &
-chmod +x /etc/init.d/parentalcontrol >/dev/null 2>&1 &
+APP="parentalcontrol"
+INIT="/etc/init.d/$APP"
+SCRIPT="/usr/libexec/$APP.sh"
+CRON_ID="$APP"
 
-# Create default config if it doesn't exist
-if [ ! -f /etc/config/parentalcontrol ]; then
-	cat > /etc/config/parentalcontrol <<-'EOF'
-	config global 'global'
-		option enabled '1'
-	EOF
+[ -f "/etc/config/$APP" ] || touch "/etc/config/$APP"
+
+uci -q get "$APP.global" >/dev/null 2>&1 || uci set "$APP.global=global"
+uci set "$APP.global.enabled=0"
+uci commit "$APP"
+
+[ -x "$INIT" ] && "$INIT" stop >/dev/null 2>&1
+[ -x "$INIT" ] && "$INIT" disable >/dev/null 2>&1
+
+nft list table inet parentalcontrol >/dev/null 2>&1 && \
+	nft delete table inet parentalcontrol >/dev/null 2>&1
+
+if crontab -l 2>/dev/null | grep -q "# $CRON_ID"; then
+	crontab -l 2>/dev/null | grep -v "# $CRON_ID" | crontab -
 fi
 
-# Ensure init script is enabled
-/etc/init.d/parentalcontrol enable 2>/dev/null
+for pid in $(pgrep -f "$SCRIPT" 2>/dev/null); do
+	[ "$pid" != "$$" ] && kill "$pid" 2>/dev/null
+done
 
-# Restart rpcd to pick up new plugin
-/etc/init.d/rpcd restart
-
-rm -rf /tmp/luci-indexcache >/dev/null 2>&1 &
-rm -rf /tmp/luci-modulecache/ >/dev/null 2>&1 &
 exit 0

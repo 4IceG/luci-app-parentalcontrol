@@ -45,6 +45,12 @@ msgstr "Activé"
 msgid "Override"
 msgstr "Dérogation"
 
+msgid "hrs."
+msgstr "h"
+
+msgid "min."
+msgstr "min."
+
 msgid "h"
 msgstr "h"
 

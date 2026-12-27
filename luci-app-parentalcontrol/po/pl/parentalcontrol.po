@@ -43,6 +43,12 @@ msgstr "Włączone"
 msgid "Override"
 msgstr "Wznowienie"
 
+msgid "hrs."
+msgstr "godz."
+
+msgid "min."
+msgstr "min."
+
 msgid "h"
 msgstr "g"
 
@@ -327,5 +333,9 @@ msgstr "do godziny"
 
 msgid "MAC (or add manually)"
 msgstr "MAC (lub dodaj ręcznie)"
+
+msgid "Run service at startup"
+msgstr "Uruchamiaj przy starcie systemu"
+
 
 

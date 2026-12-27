@@ -44,6 +44,12 @@ msgstr "활성화됨"
 msgid "Override"
 msgstr "일시 허용"
 
+msgid "min."
+msgstr "분"
+
+msgid "hrs."
+msgstr "시간"
+
 msgid "h"
 msgstr "시간"
 

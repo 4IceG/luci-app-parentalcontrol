@@ -45,6 +45,12 @@ msgstr "Đã bật"
 msgid "Override"
 msgstr "Ghi đè"
 
+msgid "min."
+msgstr "phút"
+
+msgid "hrs."
+msgstr "giờ"
+
 msgid "h"
 msgstr "giờ"
 
